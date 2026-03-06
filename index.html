@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valéria Cosméticos & Sublimação</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primaria: #2d0a4e; --secundaria: #5a2d82; --fundo: #ffffff; --texto: #333333; --cinza-leve: #f8f9fa; }
+        body { font-family: 'Poppins', sans-serif; margin: 0; background-color: var(--fundo); color: var(--texto); display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: var(--fundo); padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .logo h1 { margin: 0; font-size: 28px; color: var(--primaria); letter-spacing: 5px; font-weight: 700; text-transform: uppercase; }
+        .logo p { margin: 2px 0 0 0; font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 2px; text-align: center; }
+        
+        #busca-wrapper { display: flex; align-items: center; background: var(--cinza-leve); border-radius: 20px; padding: 5px 10px; transition: all 0.3s ease; width: 35px; overflow: hidden; }
+        #busca-wrapper.expandido { width: 200px; }
+        #input-busca { border: none; background: transparent; outline: none; padding: 5px; width: 150px; display: none; }
+        
+        .cart-icon { font-size: 24px; color: var(--primaria); cursor: pointer; position: relative; }
+        .cart-count { background: var(--secundaria); color: white; font-size: 11px; padding: 2px 6px; border-radius: 50%; position: absolute; top: -10px; right: -10px; }
+        
+        .categorias-bar { display: flex; justify-content: center; gap: 20px; padding: 15px; background: var(--cinza-leve); overflow-x: auto; }
+        .cat-item { font-size: 13px; text-transform: uppercase; font-weight: 600; color: #777; cursor: pointer; white-space: nowrap; transition: 0.3s; border-bottom: 2px solid transparent; padding-bottom: 5px; }
+        .cat-item:hover, .cat-item.ativo { color: var(--primaria); border-color: var(--primaria); }
+
+        .container { padding: 40px 5%; flex: 1; }
+        .grid-produtos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+        .card-produto { background: white; border-radius: 8px; overflow: hidden; transition: 0.4s; border: 1px solid #eee; position: relative; }
+        .card-produto:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(45, 10, 78, 0.08); }
+        .img-container { position: relative; width: 100%; padding-top: 100%; border-bottom: 1px solid #eee; }
+        .img-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        
+        .info-produto { padding: 20px; text-align: center; }
+        .info-produto h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--texto); height: 45px; overflow: hidden; font-weight: 500; }
+        .preco { font-size: 22px; color: var(--primaria); font-weight: 700; margin-bottom: 20px; }
+        
+        .btn-comprar { background: var(--primaria); color: white; border: none; width: 100%; padding: 14px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: 0.3s; text-transform: uppercase; font-size: 12px; }
+        .btn-comprar:hover { background: var(--secundaria); }
+
+        /* MODAL DE COMPRA */
+        .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 10px; width: 90%; max-width: 380px; position: relative; max-height: 90vh; overflow-y: auto;}
+        
+        /* Imagem de Destaque no Modal */
+        .modal-img-destaque { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee; }
+        
+        /* Grid Estilo Shopee */
+        .var-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 15px; }
+        .var-box { border: 1px solid #ddd; border-radius: 6px; padding: 5px; cursor: pointer; text-align: center; width: 80px; transition: 0.2s; background: #fafafa;}
+        .var-box img { width: 100%; height: 60px; object-fit: cover; border-radius: 4px; margin-bottom: 5px; }
+        .var-box span { font-size: 10px; display: block; line-height: 1.2; color: #555;}
+        .var-box.selecionado { border: 2px solid var(--primaria); background: #f0e6ff; transform: scale(1.05); }
+
+        .modal-content input[type="text"], .modal-content input[type="number"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; margin-top: 5px; margin-bottom: 15px; box-sizing: border-box; font-size: 14px; outline:none;}
+        .modal-aviso { background: #fff3cd; color: #856404; padding: 10px; border-radius: 5px; font-size: 12px; margin-bottom: 15px; border: 1px solid #ffeeba; line-height: 1.4;}
+
+        .carrinho-lateral { position: fixed; top: 0; right: -400px; width: 380px; height: 100%; background: white; box-shadow: -5px 0 25px rgba(0,0,0,0.1); z-index: 2000; transition: 0.4s; padding: 30px; box-sizing: border-box; display: flex; flex-direction: column; }
+        .carrinho-lateral.ativo { right: 0; }
+        .lista-carrinho { flex: 1; overflow-y: auto; margin-top: 20px; }
+        .item-cart { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; border-bottom: 1px solid #f9f9f9; padding-bottom: 15px; }
+        .item-cart img { width: 60px; height: 60px; border-radius: 4px; object-fit: cover; }
+        .total-box { border-top: 1px solid #eee; padding-top: 20px; }
+        .btn-finalizar { background: #25D366; color: white; border: none; width: 100%; padding: 16px; border-radius: 4px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; }
+
+        footer { background-color: var(--cinza-leve); padding: 30px 5%; text-align: center; border-top: 1px solid #eee; margin-top: 40px; font-size: 13px; color: #777;}
+        footer a { color: var(--secundaria); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 600px) {
+            .grid-produtos { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .carrinho-lateral { width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <h1>VALÉRIA</h1><p>Cosméticos & Sublimação</p>
+    </div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <div id="busca-wrapper">
+            <i class="fas fa-search" onclick="toggleBusca()" style="cursor: pointer; color: var(--primaria);"></i>
+            <input type="text" id="input-busca" placeholder="O que você busca?">
+        </div>
+        <div class="cart-icon" onclick="toggleCarrinho()">
+            <i class="fas fa-shopping-bag"></i><span class="cart-count" id="contagem">0</span>
+        </div>
+    </div>
+</header>
+
+<nav class="categorias-bar">
+    <div class="cat-item ativo" onclick="filtrar('Tudo', this)">Tudo</div>
+    <div class="cat-item" onclick="filtrar('Sublimação', this)">Sublimação</div>
+    <div class="cat-item" onclick="filtrar('Natura', this)">Natura</div>
+    <div class="cat-item" onclick="filtrar('Boticário', this)">Boticário</div>
+    <div class="cat-item" onclick="filtrar('Eudora', this)">Eudora</div>
+    <div class="cat-item" onclick="filtrar('Joias', this)">Semi Joias</div>
+</nav>
+
+<div class="container"><div class="grid-produtos" id="vitrine"></div></div>
+
+<div class="modal-bg" id="modal-add">
+    <div class="modal-content">
+        <i class="fas fa-times" onclick="fecharModal()" style="position: absolute; top: 15px; right: 15px; cursor: pointer; color: #888;"></i>
+        
+        <h3 id="modal-titulo" style="color: var(--primaria); margin-top: 0; font-size: 16px; text-align:center;"></h3>
+        
+        <img id="modal-img-principal" class="modal-img-destaque" src="">
+
+        <div id="modal-prazo-box" class="modal-aviso" style="display: none; background: #e2e3e5; color: #383d41; border-color: #d6d8db;"></div>
+
+        <div id="box-variacao" style="display: none;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--primaria);">Escolha a Arte/Modelo:</label>
+            <div id="grid-variacoes" class="var-grid"></div>
+        </div>
+
+        <label style="font-size: 12px; font-weight: bold;">Quantidade Desejada:</label>
+        <input type="number" id="modal-qtd" value="1" min="1">
+
+        <div id="box-nome" style="display: none;">
+            <label style="font-size: 12px; font-weight: bold;">Nome na Arte (Opcional):</label>
+            <input type="text" id="modal-nome-arte" placeholder="Deixe em branco p/ sem nome">
+        </div>
+
+        <div id="box-img" class="modal-aviso" style="display: none;">
+            <i class="fas fa-camera"></i> <b>Atenção:</b> Esta arte requer foto. Você deve nos enviar a foto em <b>ALTA QUALIDADE</b> pelo WhatsApp logo após enviar o pedido.
+        </div>
+
+        <button class="btn-comprar" onclick="confirmarAdd()">Confirmar e Adicionar</button>
+    </div>
+</div>
+
+<div class="carrinho-lateral" id="carrinho-aba">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+        <h3 style="margin:0; color:var(--primaria);">Sua Sacola</h3>
+        <i class="fas fa-times" onclick="toggleCarrinho()" style="cursor: pointer; color: #aaa;"></i>
+    </div>
+    <div class="lista-carrinho" id="carrinho-itens"></div>
+    <div class="total-box">
+        <h4 style="display:flex; justify-content:space-between; margin:0 0 20px;">Total: <span style="color:var(--primaria);">R$ <span id="total-valor">0,00</span></span></h4>
+        <button class="btn-finalizar" onclick="finalizarPedido()"><i class="fab fa-whatsapp"></i> Enviar Pedido</button>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 <b>Valéria Cosméticos & Sublimação</b>.</p>
+    <p> Desenvolvido por Breno Rezende</a></p>
+</footer>
+
+<script>
+    const API_URL = "http://127.0.0.1:5000"; 
+    const FONE_VALERIA = "5587981716460"; 
+    
+    let todosProdutos = [];
+    let carrinho = [];
+    let produtoAtual = null;
+    let varSelecionada = -1; // -1 significa que nada foi escolhido ainda
+
+    document.addEventListener('DOMContentLoaded', carregarProdutos);
+
+    async function carregarProdutos() {
+        try {
+            const resp = await fetch(`${API_URL}/produtos`);
+            todosProdutos = await resp.json();
+            filtrar('Tudo', document.querySelector('.cat-item'));
+        } catch (err) { document.getElementById('vitrine').innerHTML = '<p style="text-align:center; color:red; grid-column:1/-1;">Erro ao carregar.</p>'; }
+    }
+
+    function toggleBusca() {
+        const wrapper = document.getElementById('busca-wrapper');
+        const input = document.getElementById('input-busca');
+        wrapper.classList.toggle('expandido');
+        if(wrapper.classList.contains('expandido')) { input.style.display = 'block'; input.focus(); } 
+        else { input.style.display = 'none'; input.value = ''; filtrar('Tudo', document.querySelector('.cat-item')); }
+    }
+
+    // A BUSCA AGORA PROCURA DENTRO DAS ARTES/VARIAÇÕES TAMBÉM!
+    document.getElementById('input-busca').addEventListener('input', (e) => {
+        const t = e.target.value.toLowerCase();
+        renderizar(todosProdutos.filter(p => {
+            if(!p.ativo || p.estoque <= 0) return false;
+            if(p.nome.toLowerCase().includes(t) || p._id.toLowerCase().includes(t) || p.categoria.toLowerCase().includes(t)) return true;
+            
+            // Busca dentro do array de variações
+            if(p.variacoes && Array.isArray(p.variacoes)) {
+                return p.variacoes.some(v => v.nome && v.nome.toLowerCase().includes(t));
+            }
+            return false;
+        }));
+    });
+
+    function renderizar(lista) {
+        const vitrine = document.getElementById('vitrine');
+        if(lista.length === 0) return vitrine.innerHTML = '<p style="text-align:center; color:#999; grid-column:1/-1;">Nada encontrado.</p>';
+        
+        vitrine.innerHTML = lista.map(p => {
+            const temPromo = p.preco_promo && p.preco_promo > 0 && p.preco_promo < p.preco;
+            const precoFinal = temPromo ? p.preco_promo : p.preco;
+            return `
+                <div class="card-produto">
+                    <div class="img-container"><img src="${p.imagem}" onerror="this.src='https://via.placeholder.com/300'"></div>
+                    <div class="info-produto">
+                        <p style="font-size: 11px; color: #999; margin-bottom: 5px;">REF: ${p._id.slice(-6).toUpperCase()} | ${p.categoria}</p>
+                        <h3>${p.nome}</h3>
+                        <div class="preco">${temPromo ? `<span style="text-decoration:line-through; color:#bbb; font-size:14px;">R$ ${p.preco.toFixed(2)}</span><br>` : ''}R$ ${precoFinal.toFixed(2)}</div>
+                        <button class="btn-comprar" onclick="abrirModal('${p._id}')">Comprar / Personalizar</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function abrirModal(id) {
+        produtoAtual = todosProdutos.find(x => x._id === id);
+        varSelecionada = -1; // Reseta seleção
+
+        document.getElementById('modal-titulo').innerText = produtoAtual.nome;
+        document.getElementById('modal-img-principal').src = produtoAtual.imagem;
+        document.getElementById('modal-qtd').value = 1;
+        document.getElementById('modal-qtd').max = produtoAtual.estoque;
+
+        // Variações (Modelos Estilo Shopee)
+        const boxVar = document.getElementById('box-variacao');
+        const gridVar = document.getElementById('grid-variacoes');
+        
+        if(produtoAtual.variacoes && Array.isArray(produtoAtual.variacoes) && produtoAtual.variacoes.length > 0) {
+            boxVar.style.display = 'block';
+            gridVar.innerHTML = produtoAtual.variacoes.map((v, index) => `
+                <div class="var-box" id="var-btn-${index}" onclick="selecionarVar(${index}, '${v.imagem || produtoAtual.imagem}')">
+                    <img src="${v.imagem || produtoAtual.imagem}" onerror="this.src='https://via.placeholder.com/60'">
+                    <span>${v.nome}</span>
+                </div>
+            `).join('');
+        } else {
+            boxVar.style.display = 'none';
+        }
+
+        const pPrazo = document.getElementById('modal-prazo-box');
+        if(produtoAtual.prazo && produtoAtual.prazo.trim() !== "") {
+            pPrazo.style.display = 'block'; pPrazo.innerHTML = `⏳ <b>Prazo de Produção:</b> ${produtoAtual.prazo}`;
+        } else { pPrazo.style.display = 'none'; }
+
+        const boxNome = document.getElementById('box-nome');
+        if(produtoAtual.aceita_nome) { boxNome.style.display = 'block'; document.getElementById('modal-nome-arte').value = ''; } 
+        else { boxNome.style.display = 'none'; }
+
+        document.getElementById('box-img').style.display = produtoAtual.aceita_imagem ? 'block' : 'none';
+        
+        document.getElementById('modal-add').style.display = 'flex';
+    }
+
+    // Função que acende a borda e troca a imagem grande
+    function selecionarVar(index, imgUrl) {
+        varSelecionada = index;
+        document.querySelectorAll('.var-box').forEach(el => el.classList.remove('selecionado'));
+        document.getElementById(`var-btn-${index}`).classList.add('selecionado');
+        document.getElementById('modal-img-principal').src = imgUrl; // Troca imagem
+    }
+
+    function fecharModal() { document.getElementById('modal-add').style.display = 'none'; }
+
+    function confirmarAdd() {
+        const qtd = parseInt(document.getElementById('modal-qtd').value);
+        if(qtd > produtoAtual.estoque) return alert(`Só temos ${produtoAtual.estoque} no estoque.`);
+        if(qtd < 1) return alert("Quantidade inválida");
+
+        // Trava se o produto tiver variação e a pessoa não escolheu
+        if(produtoAtual.variacoes && produtoAtual.variacoes.length > 0 && varSelecionada === -1) {
+            return alert("Por favor, clique para escolher uma Arte/Modelo!");
+        }
+
+        let varEscolhidaNome = "";
+        let varEscolhidaImg = produtoAtual.imagem;
+
+        if(varSelecionada !== -1) {
+            const vData = produtoAtual.variacoes[varSelecionada];
+            varEscolhidaNome = vData.nome;
+            varEscolhidaImg = vData.imagem || produtoAtual.imagem;
+        }
+
+        const nomeArte = produtoAtual.aceita_nome ? document.getElementById('modal-nome-arte').value.trim() : "";
+        const precoEfetivo = (produtoAtual.preco_promo && produtoAtual.preco_promo > 0 && produtoAtual.preco_promo < produtoAtual.preco) ? produtoAtual.preco_promo : produtoAtual.preco;
+        
+        carrinho.push({ 
+            ...produtoAtual, 
+            qtdCompra: qtd, 
+            varNome: varEscolhidaNome, 
+            imgFinal: varEscolhidaImg, // Imagem da variação vai pro carrinho
+            nomeArte: nomeArte, 
+            precoEfetivo: precoEfetivo 
+        });
+        
+        fecharModal(); atualizarCarrinho();
+        if(!document.getElementById('carrinho-aba').classList.contains('ativo')) toggleCarrinho();
+    }
+
+    function atualizarCarrinho() {
+        document.getElementById('contagem').innerText = carrinho.length;
+        const lista = document.getElementById('carrinho-itens');
+        if(carrinho.length === 0) return lista.innerHTML = '<p style="text-align:center; color:#aaa; margin-top:30px;">Sacola vazia.</p>';
+        
+        lista.innerHTML = carrinho.map((item, index) => {
+            const detalheVar = item.varNome ? `<br><small style="color:var(--secundaria); font-weight:bold;">Opção: ${item.varNome}</small>` : '';
+            const detalheNome = item.nomeArte ? `<br><small style="color:#888;">Nome na arte: ${item.nomeArte}</small>` : '';
+            return `
+            <div class="item-cart">
+                <img src="${item.imgFinal}" onerror="this.src='https://via.placeholder.com/60'">
+                <div style="flex:1">
+                    <div style="font-size:11px; color:#888;">REF: ${item._id.slice(-6).toUpperCase()}</div>
+                    <div style="font-size:13px; font-weight:500;"><b>${item.qtdCompra}x</b> ${item.nome} ${detalheVar} ${detalheNome}</div>
+                    <div style="color:var(--primaria); font-weight:700; margin-top:5px;">R$ ${(item.precoEfetivo * item.qtdCompra).toFixed(2)}</div>
+                </div>
+                <i class="fas fa-trash-alt" onclick="remover(${index})" style="color:#ffb3b3; cursor:pointer; font-size:16px;"></i>
+            </div>
+        `}).join('');
+        const total = carrinho.reduce((acc, p) => acc + (p.precoEfetivo * p.qtdCompra), 0);
+        document.getElementById('total-valor').innerText = total.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+    }
+
+    function remover(index) { carrinho.splice(index, 1); atualizarCarrinho(); }
+    function toggleCarrinho() { document.getElementById('carrinho-aba').classList.toggle('ativo'); }
+    function filtrar(cat, el) {
+        document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('ativo')); el.classList.add('ativo');
+        const ativos = todosProdutos.filter(p => p.ativo && p.estoque > 0);
+        renderizar(cat === 'Tudo' ? ativos : ativos.filter(p => p.categoria === cat));
+    }
+
+    async function finalizarPedido() {
+        if(carrinho.length === 0) return alert("Sua sacola está vazia!");
+        document.querySelector('.btn-finalizar').innerText = "Processando...";
+        
+        const itensBaixa = carrinho.map(i => ({ id: i._id, quantidade: i.qtdCompra }));
+        try {
+            await fetch(`${API_URL}/comprar`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({carrinho: itensBaixa})
+            });
+        } catch(e) { console.log("Erro ao baixar estoque"); }
+
+        let msg = `🛍️ *Novo Pedido - Valéria Cosméticos* 🛍️\n\n`;
+        let temImagem = false;
+
+        carrinho.forEach(i => {
+            msg += `✅ *REF:* ${i._id.slice(-6).toUpperCase()}\n▫️ ${i.qtdCompra}x ${i.nome} - R$ ${(i.precoEfetivo * i.qtdCompra).toFixed(2)}\n`;
+            if(i.varNome) msg += `   🏷️ Opção/Arte: *${i.varNome}*\n`;
+            if(i.prazo) msg += `   ⏳ Produção: ${i.prazo}\n`;
+            if(i.nomeArte) msg += `   ✍️ Nome na Arte: ${i.nomeArte}\n`;
+            if(!i.nomeArte && i.aceita_nome) msg += `   ✍️ Nome na Arte: [Nenhum]\n`;
+            if(i.aceita_imagem) temImagem = true;
+            msg += `\n`;
+        });
+        
+        const total = carrinho.reduce((acc, p) => acc + (p.precoEfetivo * p.qtdCompra), 0);
+        msg += `💰 *Total: R$ ${total.toFixed(2)}*\n\n`;
+        
+        if(temImagem) {
+            msg += `📸 *ATENÇÃO:* Vou enviar a(s) FOTO(S) para as artes logo abaixo em formato documento/alta qualidade!\n\n`;
+        }
+
+        msg += `Como faço para pagar?`;
+        window.open(`https://wa.me/${FONE_VALERIA}?text=${encodeURIComponent(msg)}`);
+        
+        carrinho = []; atualizarCarrinho(); toggleCarrinho(); carregarProdutos();
+        document.querySelector('.btn-finalizar').innerHTML = '<i class="fab fa-whatsapp"></i> Enviar Pedido';
+    }
+</script>
+</body>
+</html>

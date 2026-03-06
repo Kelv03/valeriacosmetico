@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valéria - Gestão Exclusive</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --bg-body: #f4f4f4; --sidebar-bg: #1a1a1a; --accent: #c5a059; --text-dark: #2c2c2c; --white: #ffffff; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-body); margin: 0; color: var(--text-dark); overflow-x: hidden; }
+        .sidebar { width: 260px; background: var(--sidebar-bg); height: 100vh; position: fixed; color: white; padding: 30px 20px; box-sizing: border-box; z-index: 1001; transition: 0.3s; }
+        .sidebar h2 { color: var(--accent); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 40px; text-align: center; }
+        .nav-item { padding: 15px; cursor: pointer; border-radius: 8px; margin-bottom: 10px; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        .nav-item:hover { background: rgba(197, 160, 89, 0.1); color: var(--accent); }
+        .nav-item.active { background: var(--accent); color: var(--sidebar-bg); font-weight: bold; }
+        .main-content { margin-left: 260px; padding: 40px; min-height: 100vh; transition: 0.3s; }
+        .menu-toggle { display: none; position: fixed; top: 15px; right: 15px; background: var(--sidebar-bg); color: var(--accent); border: none; padding: 10px; border-radius: 5px; z-index: 1002; font-size: 1.2rem; }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .card-info { background: var(--white); padding: 20px; border-radius: 12px; border-bottom: 4px solid var(--accent); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card-info p { margin: 10px 0 0; font-size: 1.5rem; font-weight: bold; }
+        .glass-panel { background: var(--white); padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow-x: auto; }
+        input[type="text"], input[type="number"], input[type="password"], select { background: #f9f9f9; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 15px; width: 100%; box-sizing: border-box; font-size: 14px; }
+        .btn-gold { background: var(--accent); color: var(--sidebar-bg); border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; margin-top: 10px;}
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th { text-align: left; padding: 12px; color: #888; font-size: 0.75rem; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        img.prod-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+        .escondido { display: none !important; }
+        .check-group { display: flex; gap: 15px; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 15px; }
+        
+        /* Estilo da Tabela de Variações */
+        .var-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px dashed #ccc;}
+        .var-row input { margin-bottom: 0; }
+        .btn-add-var { background: #eee; color: #333; border: 1px dashed #aaa; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px;}
+        
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .sidebar { left: -260px; }
+            .sidebar.aberto { left: 0; }
+            .main-content { margin-left: 0; padding: 60px 15px 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+
+<div class="sidebar" id="sidebar">
+    <h2 id="adm-nome-exibicao">Valéria</h2>
+    <div class="nav-item active" onclick="mostrarSecao('estoque')"><i class="fas fa-boxes"></i> <span>Estoque</span></div>
+    <div class="nav-item" onclick="mostrarSecao('cadastro')"><i class="fas fa-plus-circle"></i> <span>Novo Produto</span></div>
+    <div class="nav-item" style="margin-top: 50px; color: #ff6b6b;" onclick="sair()"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></div>
+</div>
+
+<div class="main-content">
+    <div id="tela-login" style="position: fixed; top:0; left:0; width:100%; height:100%; background:var(--sidebar-bg); z-index:2000; display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 320px; text-align: center;">
+            <h1 style="color: var(--accent);">VALÉRIA</h1>
+            <input type="text" id="login-user" placeholder="Usuário">
+            <input type="password" id="login-pass" placeholder="Senha">
+            <button class="btn-gold" onclick="fazerLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <div id="secao-estoque">
+        <div class="dashboard-cards">
+            <div class="card-info"><h3 style="color:#888; font-size:12px;">Total Itens</h3><p id="dash-total">0</p></div>
+            <div class="card-info"><h3 style="color:#888; font-size:12px;">Em Estoque</h3><p id="dash-valor">R$ 0,00</p></div>
+        </div>
+        <div class="glass-panel">
+            <input type="text" id="busca" placeholder="🔍 Buscar REF ou Produto..." onkeyup="buscar()">
+            <table>
+                <thead>
+                    <tr><th>REF</th><th>Produto</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="lista-produtos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="secao-cadastro" class="escondido">
+        <div class="glass-panel" style="max-width: 500px; margin: auto;">
+            <h2>Cadastro de Produto</h2>
+            <input type="hidden" id="prod-id">
+            
+            <label style="font-size: 12px; color: #888;">Nome do Produto (Físico)</label>
+            <input type="text" id="prod-nome" placeholder="Ex: Caneca Alça Preta">
+            
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;"><label style="font-size: 12px; color: #888;">Preço Base</label><input type="number" id="prod-preco" step="0.01"></div>
+                <div style="flex: 1;"><label style="font-size: 12px; color: #888;">Preço Promo (Opcional)</label><input type="number" id="prod-preco-promo" step="0.01"></div>
+            </div>
+
+            <label style="font-size: 12px; color: #888; margin-top:10px; display:block;">Opções / Artes (Modelo Shopee)</label>
+            <div id="lista-variacoes"></div>
+            <button type="button" class="btn-add-var" onclick="addVariacao()">+ Adicionar Arte/Modelo com Foto</button>
+
+            <label style="font-size: 12px; color: #888;">Categoria</label>
+            <select id="prod-categoria">
+                <option value="Sublimação">Sublimação</option>
+                <option value="Natura">Natura</option>
+                <option value="Boticário">Boticário</option>
+                <option value="Eudora">Eudora</option>
+                <option value="Joias">Semi Joias</option>
+            </select>
+
+            <label style="font-size: 12px; color: #888;">Opções do Cliente</label>
+            <div class="check-group">
+                <label><input type="checkbox" id="prod-aceita-nome"> Pedir Nome</label>
+                <label><input type="checkbox" id="prod-aceita-imagem"> Pedir Foto</label>
+            </div>
+
+            <label style="font-size: 12px; color: #888;">Prazo de Produção</label>
+            <input type="text" id="prod-prazo" placeholder="Ex: 3 dias úteis">
+
+            <label style="font-size: 12px; color: #888;">Imagem Principal e Estoque</label>
+            <input type="text" id="prod-imagem" placeholder="Link da Imagem Principal">
+            <input type="number" id="prod-estoque" placeholder="Qtd Real FÍSICA no Estoque" min="0">
+            
+            <button class="btn-gold" onclick="salvarProduto()">Salvar Produto</button>
+            <button onclick="mostrarSecao('estoque')" style="background:none; border:none; width:100%; margin-top:10px; color:#888; cursor:pointer;">Cancelar / Voltar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:5000";
+    let produtos = [];
+
+    function toggleMenu() { document.getElementById('sidebar').classList.toggle('aberto'); }
+
+    function mostrarSecao(secao) {
+        document.querySelectorAll('.main-content > div').forEach(d => d.classList.add('escondido'));
+        document.getElementById('secao-' + secao).classList.remove('escondido');
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    }
+
+    async function fazerLogin() {
+        const usuario = document.getElementById('login-user').value;
+        const senha = document.getElementById('login-pass').value;
+        const resp = await fetch(`${API_URL}/login`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({usuario, senha})
+        });
+        if(resp.ok) {
+            document.getElementById('tela-login').style.display = 'none';
+            document.getElementById('adm-nome-exibicao').innerText = usuario.toUpperCase();
+            carregarTudo();
+        } else { alert("Acesso negado."); }
+    }
+
+    async function carregarTudo() {
+        const resp = await fetch(`${API_URL}/produtos`);
+        produtos = await resp.json();
+        const tbody = document.getElementById('lista-produtos');
+        tbody.innerHTML = produtos.map(p => `
+            <tr>
+                <td><b style="color: #888;">${p._id.slice(-6).toUpperCase()}</b></td>
+                <td><div style="display:flex; align-items:center; gap:10px;"><img src="${p.imagem}" class="prod-img"> ${p.nome}</div></td>
+                <td>R$ ${p.preco.toFixed(2)}</td>
+                <td><b style="color:${p.estoque < 3 ? '#ff6b6b' : 'inherit'}">${p.estoque} un</b></td>
+                <td>
+                    <i class="fas fa-edit" style="color:var(--accent); cursor:pointer" onclick="editar('${p._id}')"></i>
+                    <i class="fas fa-trash" style="color:#ff6b6b; margin-left:15px; cursor:pointer" onclick="apagar('${p._id}')"></i>
+                </td>
+            </tr>
+        `).join('');
+        document.getElementById('dash-total').innerText = produtos.length;
+        const total = produtos.reduce((acc, p) => acc + (p.preco * p.estoque), 0);
+        document.getElementById('dash-valor').innerText = `R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+    }
+
+    // --- LÓGICA DE VARIAÇÕES ---
+    function addVariacao(nome = '', img = '') {
+        const div = document.createElement('div');
+        div.className = 'var-row';
+        div.innerHTML = `
+            <input type="text" placeholder="Nome (Ex: Arte Goku)" value="${nome}" class="var-nome" style="flex:2">
+            <input type="text" placeholder="Link Imagem" value="${img}" class="var-img" style="flex:2">
+            <i class="fas fa-times" style="color:red; cursor:pointer; padding:5px;" onclick="this.parentElement.remove()"></i>
+        `;
+        document.getElementById('lista-variacoes').appendChild(div);
+    }
+
+    async function salvarProduto() {
+        const variacoesNodes = document.querySelectorAll('.var-row');
+        const listaVariacoes = [];
+        variacoesNodes.forEach(n => {
+            const vNome = n.querySelector('.var-nome').value.trim();
+            const vImg = n.querySelector('.var-img').value.trim();
+            if(vNome) listaVariacoes.push({ nome: vNome, imagem: vImg });
+        });
+
+        const prod = {
+            nome: document.getElementById('prod-nome').value,
+            preco: parseFloat(document.getElementById('prod-preco').value),
+            preco_promo: parseFloat(document.getElementById('prod-preco-promo').value || 0),
+            categoria: document.getElementById('prod-categoria').value,
+            variacoes: listaVariacoes, // Salva o Array de Objetos!
+            aceita_nome: document.getElementById('prod-aceita-nome').checked,
+            aceita_imagem: document.getElementById('prod-aceita-imagem').checked,
+            prazo: document.getElementById('prod-prazo').value,
+            imagem: document.getElementById('prod-imagem').value,
+            estoque: parseInt(document.getElementById('prod-estoque').value),
+            ativo: true
+        };
+        const id = document.getElementById('prod-id').value;
+        await fetch(id ? `${API_URL}/produtos/${id}` : `${API_URL}/produtos`, {
+            method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(prod)
+        });
+        
+        alert("Produto salvo!"); limparForm(); mostrarSecao('estoque'); carregarTudo();
+    }
+
+    function editar(id) {
+        const p = produtos.find(x => x._id === id);
+        document.getElementById('prod-id').value = p._id;
+        document.getElementById('prod-nome').value = p.nome;
+        document.getElementById('prod-preco').value = p.preco;
+        document.getElementById('prod-preco-promo').value = p.preco_promo || '';
+        document.getElementById('prod-categoria').value = p.categoria;
+        document.getElementById('prod-aceita-nome').checked = p.aceita_nome || false;
+        document.getElementById('prod-aceita-imagem').checked = p.aceita_imagem || false;
+        document.getElementById('prod-prazo').value = p.prazo || '';
+        document.getElementById('prod-imagem').value = p.imagem;
+        document.getElementById('prod-estoque').value = p.estoque;
+        
+        document.getElementById('lista-variacoes').innerHTML = '';
+        if(p.variacoes && Array.isArray(p.variacoes)) {
+            p.variacoes.forEach(v => {
+                // Previne crash caso você tenha salvo variações antigas apenas como texto
+                if(typeof v === 'string') addVariacao(v, ''); 
+                else addVariacao(v.nome, v.imagem);
+            });
+        }
+        mostrarSecao('cadastro');
+    }
+
+    function limparForm() {
+        document.querySelectorAll('#secao-cadastro input').forEach(i => { if(i.type === 'checkbox') i.checked = false; else i.value = ''; });
+        document.getElementById('lista-variacoes').innerHTML = '';
+    }
+
+    async function apagar(id) {
+        if(confirm("Apagar produto?")) { await fetch(`${API_URL}/produtos/${id}`, { method: 'DELETE' }); carregarTudo(); }
+    }
+
+    function buscar() {
+        const termo = document.getElementById('busca').value.toLowerCase();
+        const linhas = document.querySelectorAll('#lista-produtos tr');
+        linhas.forEach(l => l.style.display = l.innerText.toLowerCase().includes(termo) ? '' : 'none');
+    }
+    function sair() { location.reload(); }
+</script>
+</body>
+</html>
